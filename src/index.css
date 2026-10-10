@@ -64,7 +64,7 @@ button{
 }
 
 #hero-identity{
-  position:absolute; left:0; right:0; top:3%;
+  position:absolute; left:0; right:0; top:1%;
   text-align:center; z-index:3;
   pointer-events:none;
 }
@@ -113,7 +113,7 @@ button{
   pointer-events:none; /* hit-testing follows the silhouette, see Hero.tsx */
 }
 .garment.inside{
-  --tone:brightness(.82);
+  --tone:brightness(.68);
   --cast:1px 3px 3px rgba(0,0,0,.5);
 }
 .garment img{
@@ -406,7 +406,7 @@ footer.site-footer{
   .hero-photo{ --focus-x:.44; }
   /* under the title, on the light wall, instead of over the photo's corner */
   #hero-cue{
-    top:calc(3% + 5.6rem); left:50%; transform:translateX(-50%);
+    top:calc(1% + 5.6rem); left:50%; transform:translateX(-50%);
     max-width:none; white-space:nowrap; text-align:center;
     color:var(--brown-mid); text-shadow:none;
   }

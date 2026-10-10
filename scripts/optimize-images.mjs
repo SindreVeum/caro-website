@@ -28,6 +28,8 @@ const SINGLES = {
   'carousel/3.webp': ['7874ba2f19.png'],
   'carousel/4.webp': ['1696793614.png'],
   'garments/esmod-1.webp': ['a00ba0f944.png', { height: 800 }],
+  // the dress as it hung in the legacy photo (hem resting on the floor), background removed; hero scene only
+  'garments/esmod-scene.webp': ['esmod-scene.png', { height: 800 }],
   'garments/esmod-2.webp': ['c532b76808.png', { height: 800 }],
   'garments/esmod-3.webp': ['90a488924b.png', { height: 800 }],
   'garments/esmod-4.webp': ['1b5f341df0.png', { height: 800 }],

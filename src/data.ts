@@ -71,16 +71,18 @@ export type HeroGarment = {
   w: number
   /** hangs inside the wardrobe, so it's toned down to match the shade */
   inside?: boolean
+  /** cut-out for the scene only, when it differs from the first flight frame */
+  scene?: string
 }
 
 export const HERO_GARMENTS: HeroGarment[] = [
-  { project: 'esmod', label: 'ESMOD Final Project', x: 27.29, y: 24.14, w: 25.32 },
-  { project: 'livyCyclone', label: 'LIVY — Cyclone', x: 42.05, y: 37.44, w: 14.24, inside: true },
-  { project: 'livyBloom', label: 'LIVY — Bloom Garden', x: 46.52, y: 37.44, w: 13.02, inside: true },
+  { project: 'esmod', label: 'ESMOD Final Project', x: 30.83, y: 27.32, w: 17.84, scene: img('garments/esmod-scene.webp') },
+  { project: 'livyCyclone', label: 'LIVY — Cyclone', x: 43.72, y: 37.44, w: 10.9, inside: true },
+  { project: 'livyBloom', label: 'LIVY — Bloom Garden', x: 48.05, y: 37.44, w: 9.96, inside: true },
 ]
 
-/** the cut-out layered on the empty-room photo: the first frame of the project's flight */
-export const sceneImage = (g: HeroGarment) => (PROJECTS[g.project] as Project).flight![0]
+/** the cut-out layered on the empty-room photo: by default the first frame of the project's flight */
+export const sceneImage = (g: HeroGarment) => g.scene ?? (PROJECTS[g.project] as Project).flight![0]
 
 export const CAROUSEL_CORNER_FRAMES = Array.from({ length: 4 }, (_, i) => img(`carousel/${i + 1}.webp`))
 
