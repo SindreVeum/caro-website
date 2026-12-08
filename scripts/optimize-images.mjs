@@ -48,18 +48,20 @@ const SINGLES = {
 // lists the sheet's views (left to right, from 0) side -> front. `side` is an optional separate
 // image of the side view, put first once it exists. Frames share one canvas, pinned at the hanger
 // hook, framed like `match` (the front cut-out used elsewhere) so the turn ends exactly on it.
+// `sideLength` shortens only the hanging view vertically, keeping its width, hook and shared canvas.
 // `cuts` writes single views of the sheet to their own files, on the same canvas.
 const TURNS = {
-  bloom: { sheet: 'black garmet 1.png', match: 'ac84d67364.png' },
+  bloom: { sheet: 'black garmet 1.png', match: 'ac84d67364.png', sideLength: 0.8 },
   // the dress as it hangs in the room (hem on the floor) -> the product shot in the corner
   esmod: { sheet: 'a00ba0f944.png', match: 'a00ba0f944.png', side: 'esmod-scene.png' },
-  cyclone: { sheet: 'black garmet 2.png', match: '8065a75bd6.png' },
+  cyclone: { sheet: 'black garmet 2.png', match: '8065a75bd6.png', sideLength: 0.8 },
   // the sheet has no edge-on view, so that one is a separate image
   joline: {
     sheet: 'joline-turn.png',
     match: 'joline-front.png',
     order: [0, 1],
     side: 'joline-side.png',
+    sideLength: 0.8,
     cuts: { 'garments/joline-2.webp': 0, 'garments/joline-3.webp': 2 },
   },
 }
@@ -172,7 +174,7 @@ const crop = (v) => sharp(src(v.file)).extract({
   left: v.box.left, top: v.box.top, width: v.box.right - v.box.left + 1, height: v.box.bottom - v.box.top + 1,
 })
 
-async function splitTurn(name, { sheet, match, order, side, cuts = {} }) {
+async function splitTurn(name, { sheet, match, order, side, sideLength = 1, cuts = {} }) {
   const sheetViews = await viewsOf(sheet)
   const kept = order
     ? order.map((i) => sheetViews[i])
@@ -192,21 +194,23 @@ async function splitTurn(name, { sheet, match, order, side, cuts = {} }) {
   const hook = { x: up * mb.left + (front.hook.x - fb.left) * scale, y: up * mb.top + (front.hook.y - fb.top) * scale }
 
   /** a view drawn onto the shared canvas, pinned at the hook */
-  const place = async (v) => {
+  const place = async (v, length = 1) => {
     const b = v.box
     // views from another file are drawn at their own scale: give them the front view's height
     const s = v.file === front.file ? scale : scale * (fb.bottom - fb.top) / (b.bottom - b.top)
     const w = b.right - b.left + 1
-    const piece = await crop(v).resize({ width: Math.round(w * s) }).png().toBuffer()
+    const resize = { width: Math.round(w * s) }
+    if (length !== 1) Object.assign(resize, { height: Math.round((b.bottom - b.top + 1) * s * length), fit: 'fill' })
+    const piece = await crop(v).resize(resize).png().toBuffer()
     const left = Math.round(hook.x - (v.hook.x - b.left) * s)
-    const top = Math.round(hook.y - (v.hook.y - b.top) * s)
+    const top = Math.round(hook.y - (v.hook.y - b.top) * s * length)
     const canvas = await sharp({ create: { width, height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
       .composite([{ input: piece, left, top }]).png().toBuffer()
     return sharp(canvas).resize({ height: 800 })
   }
 
   const frames = kept // side -> front
-  await Promise.all(frames.map(async (v, i) => save(await place(v), `garments/${name}-turn-${i + 1}.webp`)))
+  await Promise.all(frames.map(async (v, i) => save(await place(v, i === 0 ? sideLength : 1), `garments/${name}-turn-${i + 1}.webp`)))
   // single views of the sheet on the same canvas, e.g. corner flip-book frames that keep the front's size
   await Promise.all(Object.entries(cuts).map(async ([out, i]) => save(await place(sheetViews[i]), out)))
   return frames.length
