@@ -44,18 +44,18 @@
   "livyCyclone": [
     {
       "src": "img/boards/livyCyclone-1.webp",
-      "width": 2084,
-      "height": 1355
+      "width": 2050,
+      "height": 1333
     },
     {
       "src": "img/boards/livyCyclone-2.webp",
-      "width": 2084,
-      "height": 1355
+      "width": 2050,
+      "height": 1333
     },
     {
       "src": "img/boards/livyCyclone-3.webp",
-      "width": 1374,
-      "height": 1355
+      "width": 1852,
+      "height": 1333
     }
   ],
   "livyBloom": [
@@ -80,21 +80,48 @@
       "height": 1367
     }
   ],
+  "livyJoline": [
+    {
+      "src": "img/boards/livyJoline-1.webp",
+      "width": 2166,
+      "height": 1377
+    },
+    {
+      "src": "img/boards/livyJoline-2.webp",
+      "width": 1021,
+      "height": 1377
+    },
+    {
+      "src": "img/boards/livyJoline-3.webp",
+      "width": 1022,
+      "height": 1377
+    },
+    {
+      "src": "img/boards/livyJoline-4.webp",
+      "width": 1022,
+      "height": 1377
+    },
+    {
+      "src": "img/boards/livyJoline-5.webp",
+      "width": 1021,
+      "height": 1377
+    }
+  ],
   "cvmindmap": [
     {
       "src": "img/boards/cvmindmap-1.webp",
-      "width": 982,
-      "height": 1398
+      "width": 1241,
+      "height": 1754
     },
     {
       "src": "img/boards/cvmindmap-2.webp",
-      "width": 982,
-      "height": 1398
+      "width": 1241,
+      "height": 1754
     },
     {
       "src": "img/boards/cvmindmap-3.webp",
-      "width": 1165,
-      "height": 1398
+      "width": 1554,
+      "height": 1754
     }
   ]
 }

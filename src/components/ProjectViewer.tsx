@@ -114,18 +114,32 @@ export function ProjectViewer({ session, open, onClose, onLift, fly, cancelFly, 
 
   const handleClose = useCallback(() => {
     // closed mid-flight: turn around from wherever the copy is instead of making it vanish
-    const from = garmentVisible ? cornerRef.current!.getBoundingClientRect() : flying()
+    const corner = cornerRef.current!
+    const from = garmentVisible ? corner.getBoundingClientRect() : flying()
     if (from && session && project?.flight) {
+      const frames = [...project.flight].reverse()
+      let tilt: { fromAngle: number; pivot: { x: number; y: number } } | undefined
+      if (garmentVisible) {
+        // leave from exactly what the corner shows: its current flip-book frame, at its current sway
+        const shown = corner.querySelector('img')?.getAttribute('src')
+        if (shown && shown !== frames[0]) frames.unshift(shown)
+        const m = new DOMMatrix(getComputedStyle(corner.querySelector('.cg-inner')!).transform)
+        tilt = { fromAngle: (Math.atan2(m.b, m.a) * 180) / Math.PI, pivot: { x: from.left + from.width * 0.5, y: from.top + from.height * 0.06 } }
+      }
       // fly back, turning in reverse, and settle exactly onto its place in the scene, which then reappears
-      fly(from, session.trigger.getBoundingClientRect(), [...project.flight].reverse(), {
+      fly(from, session.trigger.getBoundingClientRect(), frames, {
         toFilter: getComputedStyle(session.trigger).filter,
-        onLand: () => onLift(null),
+        // the corner stays until the copy covers it (it's decoded asynchronously first)
+        onStart: () => flushSync(() => setGarmentVisible(false)),
+        // committed right away so the scene garment is back before the copy goes
+        onLand: () => flushSync(() => onLift(null)),
+        ...tilt,
       })
     } else {
       cancelFly()
       onLift(null)
+      setGarmentVisible(false)
     }
-    setGarmentVisible(false)
     onClose()
   }, [garmentVisible, session, project, fly, cancelFly, flying, onClose, onLift])
 
@@ -157,10 +171,11 @@ export function ProjectViewer({ session, open, onClose, onLift, fly, cancelFly, 
           ))}
         </div>
       </div>
-      <div className="scroll-hint bodoni">SCROLL TO EXPLORE →</div>
+      <div className="scroll-hint bodoni"><span className="desktop-hint">SCROLL</span><span className="touch-hint">SWIPE</span> TO EXPLORE →</div>
 
       {/* persistent corner garment, beside the board so it never covers it */}
-      <div id="corner-garment" ref={cornerRef} className={project?.cornerScale === 1.25 ? 'cg-scale-125' : undefined}>
+      {/* sways only while shown, starting level, so the landing copy and the corner line up exactly */}
+      <div id="corner-garment" ref={cornerRef} className={[project?.cornerScale === 1.25 && 'cg-scale-125', garmentVisible && 'sway'].filter(Boolean).join(' ') || undefined}>
         <div className="cg-inner">
           <CyclingImage id="cg-frame" frames={project?.garment ?? []} active={garmentVisible} className={garmentVisible ? 'show' : undefined} />
         </div>

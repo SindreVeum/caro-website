@@ -151,6 +151,8 @@ export function Hero({ lifted, onOpenProject }: {
         </div>
       </section>
 
+      <p className="mobile-cue">TAP A GARMENT TO SEE PROJECT</p>
+
       <div id="hover-tip" ref={tipRef} className={hoveredGarment ? 'bodoni show' : 'bodoni'} aria-hidden="true">
         {hoveredGarment?.label ?? tipLabel}
       </div>

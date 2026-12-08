@@ -77,8 +77,11 @@ export type FlyOptions = {
   onStart?: () => void
   /** called on arrival */
   onLand?: () => void
-  /** after landing, crossfade into the destination as it fades in underneath; otherwise vanish at once */
+  /** after landing, fade out over the destination (already showing the same frame underneath); otherwise vanish at once */
   dissolve?: boolean
+  /** the source is tilted (the swaying corner): start at this angle around `pivot` (screen px) and level out */
+  fromAngle?: number
+  pivot?: { x: number; y: number }
 }
 export type Fly = (from: DOMRect, to: DOMRect, frames: readonly string[], opts?: FlyOptions) => void
 
@@ -127,7 +130,7 @@ export function useFlyGarment() {
       el.style.visibility = 'hidden'
     }
 
-    const fly: Fly = async (from, to, frames, { fromFilter, toFilter, onStart, onLand, dissolve } = {}) => {
+    const fly: Fly = async (from, to, frames, { fromFilter, toFilter, onStart, onLand, dissolve, fromAngle = 0, pivot } = {}) => {
       const el = ref.current
       if (!el || !frames.length) return
       cancel()
@@ -138,7 +141,9 @@ export function useFlyGarment() {
       if (id !== run.current) return
       el.replaceChildren(...imgs)
 
-      const ratio = imgs[0].naturalWidth / imgs[0].naturalHeight || 1
+      // sized by the last frame so the landing is exact; frames of another shape are contained, like the corner does
+      const last = imgs.at(-1)!
+      const ratio = last.naturalWidth / last.naturalHeight || 1
       const a = fit(from, ratio)
       const b = fit(to, ratio)
       // lay the image out at the larger size and only ever scale it down, so it stays sharp
@@ -146,11 +151,14 @@ export function useFlyGarment() {
       Object.assign(el.style, {
         left: `${base.left}px`, top: `${base.top}px`, width: `${base.width}px`, height: `${base.height}px`, visibility: 'visible',
       })
-      const at = (r: typeof a) => `translate(${r.left - base.left}px, ${r.top - base.top}px) scale(${r.width / base.width})`
+      // the same transform list at both ends (a tilt around the pivot, then the move) so it interpolates smoothly
+      const px = (pivot?.x ?? base.left) - base.left, py = (pivot?.y ?? base.top) - base.top
+      const at = (r: typeof a, angle: number) =>
+        `translate(${px}px, ${py}px) rotate(${angle}deg) translate(${-px}px, ${-py}px) translate(${r.left - base.left}px, ${r.top - base.top}px) scale(${r.width / base.width})`
 
       anim.current = el.animate([
-        { transform: at(a), filter: fromFilter || 'none' },
-        { transform: at(b), filter: toFilter || 'none' },
+        { transform: at(a, fromAngle), filter: fromFilter || 'none' },
+        { transform: at(b, 0), filter: toFilter || 'none' },
       ], { duration: DURATION, easing: EASE, fill: 'forwards' })
       if (imgs.length > 1) imgs.forEach((img, i) => img.animate(turnKeyframes(imgs.length, i), { duration: DURATION, fill: 'forwards' }))
       onStart?.()
@@ -158,9 +166,14 @@ export function useFlyGarment() {
       if (id !== run.current) return
 
       onLand?.()
-      if (!dissolve) return cancel()
-      // same timing as the corner's fade-in (#cg-frame), so the two frames trade places instead of doubling up
-      anim.current = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: EASE, fill: 'forwards' })
+      if (!dissolve) {
+        // let the destination paint underneath first, so there's never a frame with neither showing
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+        if (id === run.current) cancel()
+        return
+      }
+      // the destination already shows this exact frame underneath, so fading out is just a safety net for its first paint
+      anim.current = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: EASE, fill: 'forwards' })
       await anim.current.finished.catch(() => {})
       if (id === run.current) cancel()
     }

@@ -31,28 +31,35 @@ export type Project = {
 const esmodFrames = frames('esmod', 4)
 const cycloneFrames = frames('cyclone', 3)
 // side view -> front, cut from one sheet by `npm run images`
-const turn = (name: string) => Array.from({ length: 3 }, (_, i) => img(`garments/${name}-turn-${i + 1}.webp`))
-const bloomTurn = turn('bloom')
+const turn = (name: string, count = 3) => Array.from({ length: count }, (_, i) => img(`garments/${name}-turn-${i + 1}.webp`))
 
 export const PROJECTS = {
   esmod: {
     heading: 'ESMOD FINAL PROJECT — GRADUATION COLLECTION',
     pages: boards.esmod,
     garment: esmodFrames,
-    flight: [esmodFrames[0]],
+    // the dress as it hangs in the room (hem on the floor) -> the product shot in the corner
+    flight: turn('esmod', 2),
     cornerScale: 1.25,
   },
   livyBloom: {
     heading: 'LIVY — BLOOM GARDEN',
     pages: boards.livyBloom,
     garment: frames('bloom', 3),
-    flight: bloomTurn,
+    flight: turn('bloom'),
   },
   livyCyclone: {
     heading: 'LIVY — CYCLONE',
     pages: boards.livyCyclone,
     garment: cycloneFrames,
     flight: turn('cyclone'),
+  },
+  livyJoline: {
+    heading: 'LIVY — JOLINE',
+    pages: boards.livyJoline,
+    garment: frames('joline', 3),
+    // side -> 3/4 -> front
+    flight: turn('joline'),
   },
   cvmindmap: {
     heading: 'CV & MINDMAP',
@@ -71,18 +78,18 @@ export type HeroGarment = {
   w: number
   /** hangs inside the wardrobe, so it's toned down to match the shade */
   inside?: boolean
-  /** cut-out for the scene only, when it differs from the first flight frame */
-  scene?: string
 }
 
 export const HERO_GARMENTS: HeroGarment[] = [
-  { project: 'esmod', label: 'ESMOD Final Project', x: 30.83, y: 27.32, w: 17.84, scene: img('garments/esmod-scene.webp') },
-  { project: 'livyCyclone', label: 'LIVY — Cyclone', x: 43.72, y: 37.44, w: 10.9, inside: true },
+  { project: 'esmod', label: 'ESMOD Final Project', x: 27.27, y: 24.13, w: 25.34 },
+  { project: 'livyCyclone', label: 'LIVY — Cyclone', x: 43.1, y: 37.44, w: 10.9, inside: true },
+  { project: 'livyJoline', label: 'LIVY — Joline', x: 45.2, y: 37.44, w: 12.2, inside: true },
   { project: 'livyBloom', label: 'LIVY — Bloom Garden', x: 48.05, y: 37.44, w: 9.96, inside: true },
 ]
 
-/** the cut-out layered on the empty-room photo: by default the first frame of the project's flight */
-export const sceneImage = (g: HeroGarment) => g.scene ?? (PROJECTS[g.project] as Project).flight![0]
+/** the cut-out layered on the empty-room photo: the first frame of the project's flight, so lifting
+    it off and putting it back is seamless */
+export const sceneImage = (g: HeroGarment) => (PROJECTS[g.project] as Project).flight![0]
 
 export const CAROUSEL_CORNER_FRAMES = Array.from({ length: 4 }, (_, i) => img(`carousel/${i + 1}.webp`))
 
