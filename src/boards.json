@@ -2,7 +2,7 @@
   "esmod": [
     {
       "src": "img/boards/esmod-1.webp",
-      "width": 1722,
+      "width": 1723,
       "height": 1256
     },
     {
@@ -32,12 +32,12 @@
     },
     {
       "src": "img/boards/esmod-7.webp",
-      "width": 1722,
+      "width": 1721,
       "height": 1256
     },
     {
       "src": "img/boards/esmod-8.webp",
-      "width": 1723,
+      "width": 1722,
       "height": 1256
     }
   ],
